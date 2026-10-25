@@ -24,7 +24,7 @@
 # Remove entry
 /interface pppoe-client remove [/interface pppoe-client find name="{{ PPPoE.name }}"]
 # Add PPPoE client
-/interface pppoe-client add name="{{ PPPoE.name }}" user="{{ PPPoE.user }}" password="{{ PPPoE.password }}" interface="{{ PPPoE.interface | default("ether1", true) }}" disabled=no add-default-route=yes
+/interface pppoe-client add name="{{ PPPoE.name }}" user="{{ PPPoE.user }}" password="{{ PPPoE.password }}" interface="{{ PPPoE.interface | default("ether1", true) }}" max-mtu={{ PPPoE.mtu | default("1500", true) }} max-mru={{ PPPoE.mtu | default("1500", true) }} disabled=no add-default-route=yes
 /interface list member set [/interface list member find list="WAN"] interface="{{ PPPoE.name }}"
 
 # ********** SERVICES **********
@@ -42,11 +42,11 @@
 # ********** DNS **********
 # ----- STATIC DNS ENTRIES -----
 # Remove all entries
-/ip dns static remove [/ip dns static find]
+/ip dns static remove [find dynamic=no]
 
 # Local entries
 {%- for site in DNS.local %}
-/ip dns static add address={{ site.address }} {% if site.includeSubdomains and site.includeSubdomains == true %}match-subdomain=yes {% endif -%} name="{{ site.name }}" comment="Local Entries" allow-remote-requests=yes # TODO: connect the param allow-remote-requests with use VPN local dns param
+/ip dns static add address={{ site.address }} {% if site.includeSubdomains and site.includeSubdomains == true %}match-subdomain=yes {% endif -%} name="{{ site.name }}" comment="Local Entries"
 {%- endfor %}
 
 # Blocked websites
