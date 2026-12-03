@@ -8,6 +8,8 @@
 #                                                 #
 #*************************************************#
 
+/system clock set time-zone-name={{ timezone }}
+
 {%- if users %}
 
 # ********** Users **********
@@ -56,7 +58,7 @@
 
 # ----- DNS DoH CONFIGURATION -----
 # Configure DNS entry
-/ip dns set servers={{ DNS.server }}
+/ip dns set servers={{ DNS.server }} allow-remote-requests=yes
 
 # Flush cache DNS to reset all
 /ip dns cache flush
