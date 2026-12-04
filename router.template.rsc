@@ -27,7 +27,7 @@
 /interface pppoe-client remove [/interface pppoe-client find name="{{ PPPoE.name }}"]
 # Add PPPoE client
 /interface pppoe-client add name="{{ PPPoE.name }}" user="{{ PPPoE.user }}" password="{{ PPPoE.password }}" interface="{{ PPPoE.interface | default("ether1", true) }}" max-mtu={{ PPPoE.mtu | default("1500", true) }} max-mru={{ PPPoE.mtu | default("1500", true) }} disabled=no add-default-route=yes
-/interface list member set [/interface list member find list="WAN"] interface="{{ PPPoE.name }}"
+/interface list member add list="WAN" interface="{{ PPPoE.name }}"
 
 # ********** SERVICES **********
 {%- for service in disableServices %}
@@ -103,10 +103,10 @@
 # Configure Wireguard server
 /interface wireguard add listen-port={{ VPN.wireguard.port }} mtu={{ VPN.wireguard.mtu }} name="{{ VPN.wireguard.name | default("wireguard", true) }}"
 /ip address add address={{ VPN.wireguard.network }}1/24 interface="{{ VPN.wireguard.name | default("wireguard", true) }}" network={{ VPN.wireguard.network }}0
-/ip firewall filter add action=accept chain=input dst-port={{ VPN.wireguard.port }} protocol=udp comment="WireGuard" place-before=1
-/ip firewall filter add action=accept chain=forward in-interface={{ VPN.wireguard.name | default("wireguard", true) }} comment="WireGuard forward" place-before=1
-/ip firewall filter add action=accept chain=input in-interface={{ VPN.wireguard.name | default("wireguard", true) }} protocol=udp dst-port=53 comment="DNS depuis WireGuard UDP" place-before=1
-/ip firewall filter add action=accept chain=input in-interface={{ VPN.wireguard.name | default("wireguard", true) }} protocol=tcp dst-port=53 comment="DNS depuis WireGuard TCP" place-before=1
+/ip firewall filter add action=accept chain=input in-interface-list=WAN dst-port={{ VPN.wireguard.port }} protocol=udp comment="WireGuard" place-before=[find comment="defconf: drop all not coming from LAN"]
+/ip firewall filter add action=accept chain=input in-interface={{ VPN.wireguard.name | default("wireguard", true) }} protocol=udp dst-port=53 comment="DNS depuis WireGuard UDP" place-before=[find comment="defconf: drop all not coming from LAN"]
+/ip firewall filter add action=accept chain=input in-interface={{ VPN.wireguard.name | default("wireguard", true) }} protocol=tcp dst-port=53 comment="DNS depuis WireGuard TCP" place-before=[find comment="defconf: drop all not coming from LAN"]
+/ip firewall filter add action=accept chain=forward in-interface={{ VPN.wireguard.name | default("wireguard", true) }} comment="WireGuard forward" place-before=[find comment="defconf: drop all from WAN not DSTNATed"]
 
 # Peers
 {%- for peer in VPN.wireguard.peers %}
