@@ -1,5 +1,6 @@
 {
   "timezone": "Europe/Paris",
+  "network": "192.168.88.0/24",
   "users": [{
     "name": "johndoe",
     "password": "MaxiSecretPassword",
@@ -41,7 +42,8 @@
       "comment": "Server",
       "port": "443",
       "address": "192.168.1.10",
-      "srcAddressList": "Cloudflare IPs"
+      "srcAddressList": "Cloudflare IPs",
+      "protocol": "udp"
     }]
   },
   "VPN": {

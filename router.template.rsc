@@ -8,11 +8,16 @@
 #                                                 #
 #*************************************************#
 
+# ********** DEFAULT SYSTEM SETTINGS **********
 /system clock set time-zone-name={{ timezone }}
+/system ntp client set enabled=yes servers=0.fr.pool.ntp.org,1.fr.pool.ntp.org
+/system routerboard settings set auto-upgrade=yes
+/disk settings set auto-smb-sharing=no auto-media-sharing=no
+/ip dhcp-client remove [find interface=ether1]
 
 {%- if users %}
 
-# ********** Users **********
+# ********** USERS **********
 # Create users
 {%- for user in users %}
 /user add name="{{ user.name }}" password="{{ user.password }}" group="{{ user.group }}"
@@ -33,6 +38,10 @@
 {%- for service in disableServices %}
 /ip service disable [/ip service find name="{{ service }}"]
 {%- endfor %}
+
+/ip ssh set strong-crypto=yes
+/tool bandwidth-server set enabled=no
+/ip service set ssh,winbox available-from={{ network }}
 
 # ********** STATIC DEVICES **********
 {%- for device in staticDevices %}
@@ -88,7 +97,7 @@
 
 # ----- FIREWALL RULES -----
 {%- for rule in firewall.NATRules %}
-/ip firewall nat add comment="{{ rule.comment }}" chain=dstnat action=dst-nat to-addresses={{ rule.address }} to-ports={{ rule.port }} protocol=tcp {%- if rule.srcAddressList and rule.srcAddressList != "" %} src-address-list="{{ rule.srcAddressList }}"{% endif %} in-interface-list=WAN dst-port={{ rule.port }} log=no
+/ip firewall nat add comment="{{ rule.comment }}" chain=dstnat action=dst-nat in-interface-list=WAN to-addresses={{ rule.address }} protocol={{ rule.protocol | default("tcp", true) }} to-ports={{ rule.port }} dst-port={{ rule.port }} {%- if rule.srcAddressList and rule.srcAddressList != "" %} src-address-list="{{ rule.srcAddressList }}"{% endif %}
 {%- endfor %}
 
 {% if VPN and VPN.wireguard -%}
